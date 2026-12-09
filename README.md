@@ -6,6 +6,13 @@
 
 ![星屿全景](web/preview.jpg)
 
+## 演示
+
+![星屿演示](media/demo.gif)
+
+- [剪辑版 MP4](media/demo.mp4)
+- [完整操作版 MP4](media/demo-full.mp4)
+
 ## 仓库内容
 
 ```text
