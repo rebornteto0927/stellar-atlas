@@ -1,0 +1,25 @@
+# Runtime data
+web/data/
+web/webview-data/
+web/db.json
+web/*.log
+
+# Build artifacts
+*.apk
+*.idsig
+*.hap
+*.app
+*.keystore
+*.jks
+*.p12
+local.properties
+node_modules/
+.gradle/
+build/
+dist/
+
+# Editor/system
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
