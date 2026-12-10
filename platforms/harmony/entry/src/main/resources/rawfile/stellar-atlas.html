@@ -1680,6 +1680,19 @@ body.is-hovering #space {
   pointer-events: auto;
 }
 
+/* A closed Nebula panel must not leave its active view, key form or buttons
+   hit-testable behind the main scene. */
+.online-panel:not(.is-open),
+.online-panel:not(.is-open) * {
+  pointer-events: none !important;
+}
+
+.online-panel:not(.is-open) .online-view,
+.online-panel:not(.is-open) .key-form {
+  visibility: hidden;
+  pointer-events: none !important;
+}
+
 .online-canvas {
   position: absolute;
   inset: 0;
@@ -1815,7 +1828,7 @@ body.is-hovering #space {
   transition: opacity 0.36s var(--ease-out), visibility 0.36s var(--ease-out);
 }
 
-.online-view.is-active {
+.online-panel.is-open .online-view.is-active {
   opacity: 1;
   visibility: visible;
 }
@@ -2289,6 +2302,22 @@ body.is-hovering #space {
   place-items: center;
   overflow: hidden;
   background: #01020a;
+  opacity: 1;
+  transition: opacity 0.9s var(--ease-out);
+}
+
+.warp.is-fading {
+  opacity: 0;
+}
+body.is-warp-arriving .topbar {
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+
+/* The scene itself is the transition; no caption or loading copy. */
+.warp-copy {
+  display: none !important;
 }
 
 .warp canvas {
@@ -2297,6 +2326,44 @@ body.is-hovering #space {
   width: 100%;
   height: 100%;
 }
+.warp-field {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #01020a;
+  isolation: isolate;
+}
+.warp-field {
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+.warp-field.is-collapsing {
+  transform: scale(0.001);
+  transition: transform 0.32s cubic-bezier(0.8, 0, 0.2, 1);
+}
+
+
+.warp-filter-defs {
+  position: fixed;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+body.is-warp-lensing #warpField {
+  filter: url(#blackhole-lens);
+}
+body.is-scene-lensing #spaceBackdrop,
+body.is-scene-lensing #spaceGl,
+body.is-scene-lensing #space {
+  filter: url(#blackhole-lens);
+}
+
+
+.remote-bar { transition: opacity 0.55s ease, transform 0.55s var(--ease-out); }
+body.is-warp-arriving .remote-bar { opacity: 0; transform: translate(-50%, -10px); }
+body.is-warp-arriving .caption { opacity: 0 !important; visibility: hidden; }
+
 
 .warp-copy {
   position: relative;
@@ -2796,8 +2863,117 @@ select,
   flex: 0 0 auto;
   white-space: nowrap;
 }
+
+/* Starfield cursors: a small orbit-star instead of the default hand. */
+:root {
+  --cursor-star: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAF+0lEQVR4nO2XfWyVVxnAf8/7dS+9pR/0g3WU2LEwFsrMwocubGZ1Koszm38YiAtTXDTRDXB+TBN02lZNRBgJG9x2ZJGZZftj7T9u6khMWKuiiTImYIvaydbstreFln63lL73fR9zbns3JAPaAn+YvL/k5D3vPed9zvOc5znPcy5ERERERERERERE/F+hqnJxw7QPGa9VtXS6fei868GcBBqF6kXCy403qdqDx7DSa1BagRrCOtC6VuzqGrQd1MwzMt5UdU1/rYh/LQY4s56pKjnln0lppWdTgIP/jtCbdwatq2ZcRALANJqa1D7fTfFLHl51H2dpx67pI+wrwwKmBge537azBv3OeEmusDHX7gHjehHd16ufsZXVCG4oDNmKW+nxYL/P8XFl2GhGSJvCe1tvlqOv9euGmMXy+xdJsmlAC8eHudA5TkgfYVUVzroqwlUiU/NRfNYG5HanoUe/GArLCh32f6lURnLjfxjRL4QWf24bwrdcVhCwzBLuHAsYWZVgXanL0LrdbJF6CX/cpl5+Ca73dzIDn8WvNyElkg2rG4aJe/NMpvWHjf26JBfrJkTMc8ZMqW3R98Ox5Yzmf+uUVvxzXF//9wXt+3lK9zyX1m809mhVVmabenv+ogtqVZ2c/Ply1Y+rm2e8pBwNfVbnft+0SQJzKF/v0NgL7xLLLyZ24LQWNvxHyzsnyN+7l34VSqwM4/4kB9UiFio/SnbrjtIiFn53vZyvaYWbj2HPLZX8LzKrGaHKnhTxuMdOy2HXY6XS3aLqNDSjK1dir6nGOdeJl4jhTk4gjiBdHg+vL+BJzyLvj8P8bOUEySGbotE4nwptNqjylj/KgSdukwvGk5umE8CNIZvDgca0rmzo1Wef79XF5v2ZDo1dHDomlHhN855O6RO/7tekr5pRVX1jQA/+IqXfLmvS/Jl51u4ufXB/jyaT3brh0nXmgsy1BiR79aOqbLEtXnxssZx4uVtLS/K5q9xlVYnLHRM+KwZ8Fq8toMIDy+TGEIK/jdJbZHM2z+Pt4QxvD1/gyOkJBiaEz4swcHYxz9aLZK5Way5l1gfICN3YpPbWm+Ska/O0Ko809uhXphychE2J7bI8DLjdVspdizwPbNXpDXLAcYWEC6WucLsjLFeLuwochrZVyFOipMp7qd/XpSVmnfl4YtbkskZtrVrJM7rdhNRP3tEVufEtf9Wb9qR0R8uQ/jKYCaGTY/rqrvf0+48c13K2a+x9WbVqmTA0/X1pXdvQo3v3zoTnbI2Yl6UzwsXUh/09Wm0pX7Zt4lbIy1/7E8devYO8U3l89d5innQhr3WInflT/Cp7ABJgL8BP+GQGx/ATVWSvEuYQ7+vW1bbF5vM+T31nKZNiiU5fPi7PvHKwiGiu9G+rkPYzFezwoXlKebjxHn56rpiP/+AgDSUOqSKbsc4eXlzoYBvlz00y1dGFb5SfOjd97ahM4Zmstn2JvCU2b3oe95g1ml7J1Zkr6DKf3TfCj4zpnZM+1kARJ8Y7cR+9RSZ392giL+A+y+a+wRD/gUI2lzp0V8blYx0dGjsExBPYIxZi+YSrl2Z3P65DPN4/RUN7OZP5vcQWwPZtFbIzt9b1ucxdgllZQTdBWDtO+MK7GmeS4NFb5DctLXqo9VaqRgMqRwLu3pnSHYdthp2AI0GG1Pc+IoMXiRoDduVenkvr+kBYaPp10xt8RQOu+bSbXTILnWpGHi9DOm7DYxL367fK8OEBfShjsf4fYyQTDg+EUIpSIhajKCngbKCMiEVGM5RZDhWEFOLx0tZFdBnNr+aBeRtgMoh51tdPp71D4I2lsMpO459cgl1xnEzwCZaGDvHNZfKv3HcHBrSwb4z8RXGWBSHFthITwcsoU5qh45tL5cRc9LgeHsjeVt8Y1s8JyCcL5bcHVN10K2r+0BjPfHoZVvEapCxb08Ab4t67i+XwZQTKbHb+ms9Ajlw2Kijg97nf0hDU1WRjV5o3QjsE6Zli2Kbq9VksMGcmcRSfjR/Iaq9DzZwbV8UiPgi7mW5ERERERERERATz57+qG+hMudKYKgAAAABJRU5ErkJggg==") 24 24, grab;
+  --cursor-star-hover: url("data:image/png;base64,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") 24 24, pointer;
+  --cursor-star-drag: url("data:image/png;base64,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") 24 24, grabbing;
+}
+
+#space {
+  cursor: var(--cursor-star);
+}
+
+body.is-hovering #space {
+  cursor: var(--cursor-star-hover);
+}
+
+body.is-dragging #space {
+  cursor: var(--cursor-star-drag);
+}
+
+.online-canvas {
+  cursor: var(--cursor-star);
+}
+
+.online-panel.is-dragging .online-canvas {
+  cursor: var(--cursor-star-drag);
+}
+
+body button,
+body a,
+body .btn,
+body .square-btn,
+body .online-tab,
+body .mini-btn,
+body .online-hud-btn,
+body .text-btn,
+body [role="button"] {
+  cursor: var(--cursor-star-hover);
+}
+
+
+/* Hovering a selectable star adds a soft halo at the pointer and a
+   one-shot expanding ring when the pointer enters a new selectable body. */
+.cursor-aura {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 500;
+  width: 54px;
+  height: 54px;
+  margin: -27px 0 0 -27px;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(var(--cursor-x, -120px), var(--cursor-y, -120px), 0);
+  transition: opacity 0.16s var(--ease-out);
+  mix-blend-mode: screen;
+  will-change: transform, opacity;
+}
+
+.cursor-aura::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, rgba(236, 252, 255, 0.34) 0%, rgba(148, 226, 255, 0.18) 32%, rgba(110, 174, 255, 0) 70%);
+}
+
+.cursor-aura::after {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  border: 1px solid rgba(190, 244, 255, 0.9);
+  border-radius: 50%;
+  opacity: 0;
+  box-shadow:
+    0 0 10px rgba(155, 232, 255, 0.6),
+    inset 0 0 8px rgba(155, 232, 255, 0.18);
+}
+
+.cursor-aura.is-visible {
+  opacity: 0.82;
+}
+
+.cursor-aura.is-flaring::after {
+  animation: cursor-aura-ring 0.56s cubic-bezier(0.16, 0.8, 0.28, 1) both;
+}
+
+@keyframes cursor-aura-ring {
+  0% {
+    opacity: 0.95;
+    transform: scale(0.42);
+  }
+  55% {
+    opacity: 0.5;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cursor-aura,
+  .cursor-aura::after {
+    transition: none;
+    animation: none;
+  }
+}
+
   </style>
-  <!-- 单文件构建：样式与脚本已内嵌，可直接离线打开。 -->
 </head>
 <body>
   <canvas id="spaceBackdrop" aria-hidden="true"></canvas>
@@ -3112,13 +3288,24 @@ select,
   </div>
 
   <div id="warp" class="warp" hidden aria-hidden="true">
-    <canvas id="warpCanvas"></canvas>
+    <div id="warpField" class="warp-field">
+      <canvas id="warpCanvas"></canvas>
+    </div>
     <div class="warp-copy">
       <p class="eyebrow">SPACE FOLD</p>
       <h2 id="warpTitle">空间跃迁</h2>
       <span id="warpSub">正在连接远方的星屿</span>
     </div>
   </div>
+
+  <svg class="warp-filter-defs" width="0" height="0" aria-hidden="true">
+    <defs>
+      <filter id="blackhole-lens" x="-40%" y="-40%" width="180%" height="180%" color-interpolation-filters="sRGB">
+        <feImage id="blackholeMap" x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="map"></feImage>
+        <feDisplacementMap id="blackholeDisplace" in="SourceGraphic" in2="map" scale="0" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap>
+      </filter>
+    </defs>
+  </svg>
 
   <div id="loading" class="loading" hidden>
     <div class="loading-orbit" aria-hidden="true"><i></i><b></b></div>
@@ -3129,6 +3316,7 @@ select,
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <input id="fileInput" type="file" accept="image/*" multiple hidden>
   <input id="replaceInput" type="file" accept="image/*" hidden>
+  <div id="cursorAura" class="cursor-aura" aria-hidden="true"></div>
 
   <script>
 (() => {
@@ -3143,7 +3331,7 @@ select,
   const PLANET_TEXTURE_EDGE = 384;
   const STAR_COVER_EDGE = 1600;
   const STAR_SPHERE_EDGE = 1200;
-  const FOV = (55 * Math.PI) / 180;
+  const FOV = (61 * Math.PI) / 180;
   const GALAXY_GAP = 3000;
   const MIN_PLANET_RADIUS = 335;
   const MAX_PLANET_RADIUS = 880;
@@ -3350,9 +3538,13 @@ select,
     copyKey: document.getElementById("copyKey"),
     closeKeyResult: document.getElementById("closeKeyResult"),
     warp: document.getElementById("warp"),
+    warpField: document.getElementById("warpField"),
     warpCanvas: document.getElementById("warpCanvas"),
+    blackholeMap: document.getElementById("blackholeMap"),
+    blackholeDisplace: document.getElementById("blackholeDisplace"),
     warpTitle: document.getElementById("warpTitle"),
     warpSub: document.getElementById("warpSub"),
+    cursorAura: document.getElementById("cursorAura"),
   };
 
   const canvas = dom.canvas;
@@ -3388,6 +3580,7 @@ select,
     distT: 1800,
     target: { x: 0, y: 0, z: 0 },
     targetT: { x: 0, y: 0, z: 0 },
+    entrance: null,
     velYaw: 0,
     velPitch: 0,
     dragging: false,
@@ -3422,6 +3615,8 @@ select,
     selectedCardBounds: null,
     lastMoveAt: 0,
     remoteSession: null,
+    planetLabelSides: new Map(),
+    galaxyLabelSides: new Map(),
   };
 
   let starField = null;
@@ -3429,6 +3624,62 @@ select,
   let flareCache = new Map();
   let editDeleteArmed = false;
   let editDeleteTimer = 0;
+
+  const cursorFx = {
+    key: null,
+    flashTimer: 0,
+  };
+
+  function positionCursorAura(x, y) {
+    if (!dom.cursorAura) return;
+    dom.cursorAura.style.setProperty("--cursor-x", `${x}px`);
+    dom.cursorAura.style.setProperty("--cursor-y", `${y}px`);
+  }
+
+  function hideCursorAura() {
+    if (!dom.cursorAura) return;
+    cursorFx.key = null;
+    window.clearTimeout(cursorFx.flashTimer);
+    dom.cursorAura.classList.remove("is-visible", "is-flaring");
+  }
+
+  function setCursorAura(active, key, x, y) {
+    if (!dom.cursorAura) return;
+    if (Number.isFinite(x) && Number.isFinite(y)) positionCursorAura(x, y);
+    const finePointer = window.matchMedia("(pointer: fine)").matches &&
+      window.matchMedia("(hover: hover)").matches;
+    if (!active || !key || !finePointer) {
+      hideCursorAura();
+      return;
+    }
+    dom.cursorAura.classList.add("is-visible");
+    if (cursorFx.key === key) return;
+    cursorFx.key = key;
+    window.clearTimeout(cursorFx.flashTimer);
+    dom.cursorAura.classList.remove("is-flaring");
+    // Force a style flush so the expanding ring restarts on every new star.
+    void dom.cursorAura.offsetWidth;
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      dom.cursorAura.classList.add("is-flaring");
+    }
+    cursorFx.flashTimer = window.setTimeout(() => {
+      dom.cursorAura.classList.remove("is-flaring");
+    }, 560);
+  }
+
+  document.addEventListener(
+    "pointermove",
+    (event) => {
+      if (event.pointerType === "touch") {
+        hideCursorAura();
+        return;
+      }
+      positionCursorAura(event.clientX, event.clientY);
+    },
+    { passive: true }
+  );
+  document.addEventListener("pointerleave", hideCursorAura);
+  window.addEventListener("blur", hideCursorAura);
 
   function normalizeOnlineApiBase(value) {
     const base = String(value || "").trim();
@@ -3487,7 +3738,18 @@ select,
     canvasW: 0,
     canvasH: 0,
     warpRaf: 0,
-    warpStars: null,
+    warpSnapshot: null,
+    warp3d: null,
+    warpStart: 0,
+    warpLens: {
+      active: false,
+      start: 0,
+      pullAt: 0,
+      revealAt: 0,
+      raf: 0,
+    },
+    warpLockAt: 0,
+    warpTargetReady: false,
     keyHold: "",
     hint: true,
     immersive: false,
@@ -4281,9 +4543,9 @@ select,
       });
     };
 
-    for (let i = 0; i < (compactStars ? 1350 : 2000); i += 1) {
+    for (let i = 0; i < (compactStars ? 950 : 1500); i += 1) {
       const dir = randomUnit();
-      const r = 7600 + Math.pow(rand(), 0.58) * 15500;
+      const r = 9200 + Math.pow(rand(), 0.58) * 17800;
       const isBright = rand() < 0.038;
       addStar(
         { x: dir.x * r, y: dir.y * r, z: dir.z * r },
@@ -4295,9 +4557,9 @@ select,
       );
     }
 
-    for (let i = 0; i < (compactStars ? 420 : 640); i += 1) {
+    for (let i = 0; i < (compactStars ? 430 : 600); i += 1) {
       const theta = rand() * TAU;
-      const r = 6800 + Math.pow(rand(), 0.56) * 13800;
+      const r = 9000 + Math.pow(rand(), 0.56) * 16000;
       const lat = (rand() + rand() + rand() - 1.5) * 0.22;
       let x = Math.cos(theta) * r;
       let y = lat * r;
@@ -4319,9 +4581,9 @@ select,
       );
     }
 
-    for (let i = 0; i < (compactStars ? 80 : 120); i += 1) {
+    for (let i = 0; i < (compactStars ? 58 : 95); i += 1) {
       const dir = randomUnit();
-      const r = 3600 + rand() * 4000;
+      const r = 6200 + rand() * 5600;
       addStar(
         { x: dir.x * r, y: dir.y * r, z: dir.z * r },
         {
@@ -4335,9 +4597,9 @@ select,
 
     // A small middle shell fills the zoom midpoint, where the near field has
     // already thinned and the far shell is still too distant to read.
-    for (let i = 0; i < (compactStars ? 300 : 480); i += 1) {
+    for (let i = 0; i < (compactStars ? 550 : 900); i += 1) {
       const dir = randomUnit();
-      const r = 11000 + Math.pow(rand(), 0.7) * 14000;
+      const r = 13000 + Math.pow(rand(), 0.7) * 15500;
       addMidStar(
         { x: dir.x * r, y: dir.y * r, z: dir.z * r },
         {
@@ -4349,9 +4611,9 @@ select,
 
     // A faint far shell keeps the deep background populated when the camera
     // pulls far back, without crowding the near decorative stars.
-    for (let i = 0; i < (compactStars ? 760 : 1200); i += 1) {
+    for (let i = 0; i < (compactStars ? 1600 : 2600); i += 1) {
       const dir = randomUnit();
-      const r = 26000 + Math.pow(rand(), 0.62) * 28000;
+      const r = 22000 + Math.pow(rand(), 0.58) * 32000;
       addFarStar(
         { x: dir.x * r, y: dir.y * r, z: dir.z * r },
         {
@@ -4363,7 +4625,7 @@ select,
 
     // A few larger distant lights break up the shell so the far view is not a
     // uniform field of identical dots.
-    for (let i = 0; i < (compactStars ? 32 : 48); i += 1) {
+    for (let i = 0; i < (compactStars ? 64 : 96); i += 1) {
       const dir = randomUnit();
       const r = 30000 + rand() * 24000;
       addStar(
@@ -4385,6 +4647,8 @@ select,
       { theta: 1.97, phi: -0.24, r: 18500, extent: 520, color: 2, size: 880 },
       { theta: 3.54, phi: 0.2, r: 13500, extent: 680, color: 4, size: 1180 },
       { theta: 5.11, phi: -0.1, r: 21500, extent: 560, color: 1, size: 940 },
+      { theta: 0.95, phi: 0.48, r: 26500, extent: 760, color: 3, size: 1040 },
+      { theta: 4.32, phi: -0.42, r: 24500, extent: 720, color: 0, size: 980 },
     ];
 
     for (const spec of clusterSpecs) {
@@ -4404,8 +4668,8 @@ select,
         alpha: 0.42 + rand() * 0.24,
       });
       const members = compactStars
-        ? 22 + Math.floor(rand() * 18)
-        : 34 + Math.floor(rand() * 29);
+        ? 26 + Math.floor(rand() * 20)
+        : 38 + Math.floor(rand() * 32);
       for (let i = 0; i < members; i += 1) {
         const u = rand() * 2 - 1;
         const theta = rand() * TAU;
@@ -4471,6 +4735,14 @@ select,
       { a: 3.7, y: -0.22, angular: 0.26, tex: 1, alpha: 0.45 },
       { a: 4.55, y: 0.55, angular: 0.28, tex: 2, alpha: 0.44 },
       { a: 5.4, y: -0.38, angular: 0.44, tex: 0, alpha: 0.52 },
+      { a: 0.62, y: 0.58, angular: 0.3, tex: 3, alpha: 0.24 },
+      { a: 2.45, y: -0.62, angular: 0.34, tex: 0, alpha: 0.26 },
+      { a: 4.02, y: 0.66, angular: 0.27, tex: 2, alpha: 0.22 },
+      { a: 5.82, y: -0.58, angular: 0.38, tex: 1, alpha: 0.25 },
+      { a: 0.32, y: 0.48, angular: 0.62, tex: 0, alpha: 0.14 },
+      { a: 3.18, y: -0.5, angular: 0.7, tex: 3, alpha: 0.13 },
+      { a: 0.46, y: 0.62, angular: 0.54, tex: 2, alpha: 0.17 },
+      { a: 5.74, y: -0.56, angular: 0.5, tex: 3, alpha: 0.15 },
     ];
     for (let i = 0; i < nebulaSpecs.length; i += 1) {
       const spec = nebulaSpecs[i];
@@ -4505,6 +4777,15 @@ select,
       { a: 3.3, y: 0.18, angular: 0.045, tex: 3, alpha: 0.24 },
       { a: 4.3, y: -0.12, angular: 0.07, tex: 0, alpha: 0.3 },
       { a: 5.3, y: 0.46, angular: 0.05, tex: 1, alpha: 0.26 },
+      { a: 0.78, y: 0.62, angular: 0.034, tex: 2, alpha: 0.23 },
+      { a: 1.72, y: -0.58, angular: 0.026, tex: 3, alpha: 0.2 },
+      { a: 2.63, y: 0.34, angular: 0.03, tex: 0, alpha: 0.22 },
+      { a: 3.86, y: -0.46, angular: 0.038, tex: 1, alpha: 0.25 },
+      { a: 0.18, y: -0.28, angular: 0.024, tex: 2, alpha: 0.2 },
+      { a: 2.14, y: 0.52, angular: 0.031, tex: 3, alpha: 0.22 },
+      { a: 5.66, y: -0.34, angular: 0.027, tex: 0, alpha: 0.2 },
+      { a: 0.54, y: -0.56, angular: 0.13, tex: 1, alpha: 0.24 },
+      { a: 5.62, y: 0.48, angular: 0.11, tex: 2, alpha: 0.22 },
     ];
     for (const spec of distantGalaxySpecs) {
       const angle = spec.a;
@@ -4523,6 +4804,20 @@ select,
       });
     }
 
+    const skyStars = [];
+    for (let i = 0; i < 48; i += 1) {
+      const dir = randomUnit();
+      const large = i < 9;
+      skyStars.push({
+        dir,
+        size: large ? 1.35 + rand() * 1.15 : 0.34 + rand() * 0.86,
+        alpha: large ? 0.42 + rand() * 0.4 : 0.16 + rand() * 0.45,
+        colorIndex: Math.floor(rand() * STAR_PALETTE.length),
+        phase: rand() * TAU,
+        flare: large && i < 5,
+      });
+    }
+
     starField = {
       dust,
       midDust,
@@ -4531,9 +4826,109 @@ select,
       clusters,
       distantGalaxies,
       nebulae,
+      skyStars,
+      volume: buildVolumeStars(compactStars),
       sprites: STAR_PALETTE.map(makeStarSprite),
       flareSprite: makeStarFlareSprite(),
     };
+  }
+
+  // ---------------------------------------------------------------------------
+  // Deep volume star field
+  //
+  // A fixed, deterministic 3D volume around the catalogue is sampled in world
+  // space. It is not a shell around the origin and not a camera-locked sphere:
+  // the camera flies through it, so near stars, mid stars and far stars move at
+  // different rates and there are no cell-boundary pops while rotating.
+  // ---------------------------------------------------------------------------
+  function buildVolumeStars(compactStars) {
+    const rand = mulberry32(20261207);
+    const count = compactStars ? 2200 : 4400;
+    const stars = [];
+    for (let i = 0; i < count; i += 1) {
+      const y = rand() * 2 - 1;
+      const theta = rand() * TAU;
+      const ring = Math.sqrt(Math.max(0, 1 - y * y));
+      const radius = 155000 * Math.cbrt(rand());
+      const bright = rand() < 0.035;
+      stars.push({
+        x: Math.cos(theta) * ring * radius,
+        y: y * radius,
+        z: Math.sin(theta) * ring * radius,
+        size: 0.42 + Math.pow(rand(), 1.7) * (bright ? 1.8 : 1.25),
+        color: Math.floor(rand() * STAR_PALETTE.length),
+        alpha: bright ? 0.5 + rand() * 0.38 : 0.24 + rand() * 0.42,
+        phase: rand() * TAU,
+        bright,
+      });
+    }
+    return stars;
+  }
+
+  function drawVolumetricStars(basis, now) {
+    if (!starField?.volume?.length) return;
+    const { pos, forward, right, up } = basis;
+    const focal = view.focal;
+    const paths = STAR_PALETTE.map(() => new Path2D());
+    const brightStars = [];
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    for (const star of starField.volume) {
+      const rx = star.x - pos.x;
+      const ry = star.y - pos.y;
+      const rz = star.z - pos.z;
+      const depth = rx * forward.x + ry * forward.y + rz * forward.z;
+      if (depth <= 5) continue;
+      const inv = focal / depth;
+      const sx = frame.cx + (rx * right.x + ry * right.y + rz * right.z) * inv;
+      const sy = frame.cy - (rx * up.x + ry * up.y + rz * up.z) * inv;
+      if (sx < -14 || sx > view.w + 14 || sy < -14 || sy > view.h + 14) {
+        continue;
+      }
+      const size = Math.max(
+        0.34,
+        Math.min(2.25, star.size * clamp(inv * 9.5, 0.32, 2.15))
+      );
+      if (star.bright) {
+        brightStars.push({ star, sx, sy, size, depth });
+      } else {
+        const path = paths[star.color];
+        path.moveTo(sx + size, sy);
+        path.arc(sx, sy, size, 0, TAU);
+      }
+    }
+    const twinkle = reduceMotion
+      ? 0.94
+      : 0.88 + Math.sin(now * 0.00021) * 0.08;
+    ctx.globalAlpha = 0.58 * twinkle;
+    for (let colorIndex = 0; colorIndex < paths.length; colorIndex += 1) {
+      const [r, g, b] = STAR_PALETTE[colorIndex];
+      ctx.fillStyle = `rgba(${r},${g},${b},0.78)`;
+      ctx.fill(paths[colorIndex]);
+    }
+    for (const item of brightStars) {
+      const { star, sx, sy, size, depth } = item;
+      const glow = Math.max(
+        2.1,
+        Math.min(14, size * clamp(7600 / depth, 0.35, 2.8) * 3.2)
+      );
+      const localTwinkle = reduceMotion
+        ? 0.92
+        : 0.72 + Math.sin(now * 0.0004 + star.phase) * 0.24;
+      ctx.globalAlpha = star.alpha * localTwinkle * 0.78;
+      ctx.drawImage(
+        starField.sprites[star.color],
+        sx - glow,
+        sy - glow,
+        glow * 2,
+        glow * 2
+      );
+      ctx.globalAlpha = star.alpha * localTwinkle;
+      ctx.fillStyle = "rgba(255,255,255,0.88)";
+      const dot = Math.max(0.7, size * 0.5);
+      ctx.fillRect(sx - dot / 2, sy - dot / 2, dot, dot);
+    }
+    ctx.restore();
   }
 
   const gpuStars = {
@@ -4678,6 +5073,13 @@ select,
     }
   }
 
+  function originStarFade() {
+    // Cross-fade the origin-centred shells into the camera-local volume at
+    // the widest zoom, where a sphere of fixed-radius points becomes obvious.
+    const ratio = clamp(cam.dist / Math.max(1, overviewDistance()), 0, 1.4);
+    return 1 - smoothstep(0.48, 1.06, ratio) * 0.62;
+  }
+
   function drawGpuStars(basis, now) {
     if (!gpuStars.active || !gpuStars.gl || !starField) return;
     const gl = gpuStars.gl;
@@ -4686,9 +5088,10 @@ select,
     const { pos, forward, right, up } = basis;
     const focal = view.focal;
     const dpr = view.dpr;
-    const dustFade = reduceMotion
+    const originFade = originStarFade();
+    const dustFade = (reduceMotion
       ? 0.82
-      : 0.72 + Math.sin(now * 0.0002) * 0.08;
+      : 0.72 + Math.sin(now * 0.0002) * 0.08) * originFade;
 
     let offset = 0;
     let visible = 0;
@@ -4708,14 +5111,14 @@ select,
       let alpha = 0;
       let size = 1;
       if (star.kind === "far") {
-        alpha = 0.56;
-        size = Math.max(1.0, star.size * clamp(inv * 0.48, 0.3, 1.1) * 2.35);
+        alpha = 0.82 * originFade;
+        size = Math.max(1.4, star.size * clamp(inv * 0.48, 0.3, 1.1) * 2.7);
       } else if (star.kind === "mid") {
-        alpha = 0.72;
-        size = Math.max(1.05, star.size * clamp(inv * 0.5, 0.34, 1.2) * 2.45);
+        alpha = 0.8 * originFade;
+        size = Math.max(1.25, star.size * clamp(inv * 0.5, 0.34, 1.2) * 2.65);
       } else {
         alpha = dustFade * (1.05 + Math.sin(now * 0.0002 + star.colorIndex * 2.1) * 0.06);
-        size = Math.max(1.1, star.size * clamp(inv * 0.52, 0.35, 1.5) * 2.5);
+        size = Math.max(1.2, star.size * clamp(inv * 0.52, 0.35, 1.5) * 2.6);
       }
 
       data[offset] = sx;
@@ -4839,10 +5242,55 @@ select,
       ) {
         continue;
       }
-      target.globalAlpha = cluster.alpha * clamp(16000 / p.z, 0.25, 1);
+      target.globalAlpha = cluster.alpha * clamp(16000 / p.z, 0.25, 1) * originStarFade();
       target.drawImage(cluster.sprite, p.x - size / 2, p.y - size / 2, size, size);
     }
     target.restore();
+  }
+
+  function drawSkyDecorStars(basis, now) {
+    if (!starField?.skyStars?.length) return;
+    const { forward, right, up } = basis;
+    const focal = view.focal;
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    for (const star of starField.skyStars) {
+      const depth =
+        star.dir.x * forward.x +
+        star.dir.y * forward.y +
+        star.dir.z * forward.z;
+      if (depth <= 0.12) continue;
+      const sx =
+        frame.cx +
+        ((star.dir.x * right.x + star.dir.y * right.y + star.dir.z * right.z) / depth) * focal;
+      const sy =
+        frame.cy -
+        ((star.dir.x * up.x + star.dir.y * up.y + star.dir.z * up.z) / depth) * focal;
+      if (sx < -90 || sx > view.w + 90 || sy < -90 || sy > view.h + 90) continue;
+      const twinkle = reduceMotion
+        ? 0.85
+        : 0.72 + Math.sin(now * 0.00038 * (star.flare ? 1.7 : 1) + star.phase) * 0.24;
+      const glow = 3.4 + star.size * (star.flare ? 8.5 : 5.2);
+      const sprite = starField.sprites[star.colorIndex];
+      ctx.globalAlpha = star.alpha * twinkle * 0.78;
+      ctx.drawImage(sprite, sx - glow, sy - glow, glow * 2, glow * 2);
+      if (star.flare) {
+        const flare = glow * 2.9;
+        ctx.globalAlpha = star.alpha * twinkle * 0.28;
+        ctx.drawImage(
+          starField.flareSprite,
+          sx - flare,
+          sy - flare,
+          flare * 2,
+          flare * 2
+        );
+      }
+      ctx.globalAlpha = star.alpha * twinkle;
+      ctx.fillStyle = "rgba(255,255,255,0.88)";
+      const dot = Math.max(0.8, star.size * 0.7);
+      ctx.fillRect(sx - dot / 2, sy - dot / 2, dot, dot);
+    }
+    ctx.restore();
   }
 
   function drawBrightStars(basis, now) {
@@ -4867,10 +5315,10 @@ select,
       const size = Math.max(0.8, star.size * clamp(inv * 0.62, 0.5, 2.1));
       const glowSize = size * (star.flare ? 8.2 : 5.8);
       const sprite = starField.sprites[star.colorIndex];
-      ctx.globalAlpha = star.alpha * twinkle * 0.92;
+      ctx.globalAlpha = star.alpha * twinkle * 0.92 * originStarFade();
       ctx.drawImage(sprite, sx - glowSize, sy - glowSize, glowSize * 2, glowSize * 2);
       if (star.flare) {
-        ctx.globalAlpha = star.alpha * twinkle * 0.42;
+        ctx.globalAlpha = star.alpha * twinkle * 0.42 * originStarFade();
         const flareSize = 30 + star.size * 18;
         ctx.drawImage(
           starField.flareSprite,
@@ -4880,7 +5328,7 @@ select,
           flareSize * 2
         );
       }
-      ctx.globalAlpha = clamp(star.alpha * 0.82, 0.1, 0.8);
+      ctx.globalAlpha = clamp(star.alpha * 0.82, 0.1, 0.8) * originStarFade();
       ctx.fillStyle = "rgba(255,255,255,0.9)";
       const dot = Math.max(0.7, size * 0.36);
       ctx.fillRect(sx - dot / 2, sy - dot / 2, dot, dot);
@@ -4989,7 +5437,7 @@ select,
       ) {
         continue;
       }
-      ctx.globalAlpha = cluster.alpha * clamp(16000 / p.z, 0.25, 1);
+      ctx.globalAlpha = cluster.alpha * clamp(16000 / p.z, 0.25, 1) * originStarFade();
       ctx.drawImage(cluster.sprite, p.x - size / 2, p.y - size / 2, size, size);
     }
     ctx.restore();
@@ -5017,7 +5465,8 @@ select,
         ctx.moveTo(sx + size, sy);
         ctx.arc(sx, sy, size, 0, TAU);
       }
-      ctx.fillStyle = `rgba(${r},${g},${b},0.34)`;
+      ctx.globalAlpha = originStarFade();
+      ctx.fillStyle = `rgba(${r},${g},${b},0.42)`;
       ctx.fill();
     }
 
@@ -5041,6 +5490,7 @@ select,
         ctx.moveTo(sx + size, sy);
         ctx.arc(sx, sy, size, 0, TAU);
       }
+      ctx.globalAlpha = originStarFade();
       ctx.fillStyle = `rgba(${r},${g},${b},0.46)`;
       ctx.fill();
     }
@@ -5068,6 +5518,7 @@ select,
         ctx.moveTo(sx + size, sy);
         ctx.arc(sx, sy, size, 0, TAU);
       }
+      ctx.globalAlpha = originStarFade();
       ctx.fillStyle = `rgba(${r},${g},${b},${groupFade})`;
       ctx.fill();
     }
@@ -5088,10 +5539,10 @@ select,
       const size = Math.max(0.8, star.size * clamp(inv * 0.62, 0.5, 2.1));
       const glowSize = size * (star.flare ? 8.2 : 5.8);
       const sprite = starField.sprites[star.colorIndex];
-      ctx.globalAlpha = star.alpha * twinkle * 0.92;
+      ctx.globalAlpha = star.alpha * twinkle * 0.92 * originStarFade();
       ctx.drawImage(sprite, sx - glowSize, sy - glowSize, glowSize * 2, glowSize * 2);
       if (star.flare) {
-        ctx.globalAlpha = star.alpha * twinkle * 0.42;
+        ctx.globalAlpha = star.alpha * twinkle * 0.42 * originStarFade();
         const flareSize = 30 + star.size * 18;
         ctx.drawImage(
           starField.flareSprite,
@@ -5101,7 +5552,7 @@ select,
           flareSize * 2
         );
       }
-      ctx.globalAlpha = clamp(star.alpha * 0.82, 0.1, 0.8);
+      ctx.globalAlpha = clamp(star.alpha * 0.82, 0.1, 0.8) * originStarFade();
       ctx.fillStyle = "rgba(255,255,255,0.9)";
       const dot = Math.max(0.7, size * 0.36);
       ctx.fillRect(sx - dot / 2, sy - dot / 2, dot, dot);
@@ -5601,9 +6052,12 @@ select,
     window.clearTimeout(toastTimer);
     dom.toast.classList.remove("is-visible");
     dom.moonNoteTitle.textContent = planet.title || "未命名行星";
+    const moonPeriod = Number.isFinite(moon.period)
+      ? moon.period
+      : moonPeriodFor(planet);
     dom.moonNoteMeta.textContent = `${planet.galaxy.name} · 行星 ${pad2(
       Math.max(0, index) + 1
-    )}`;
+    )} · 卫星周期 ${Math.round(moonPeriod)} 秒`;
     dom.moonNoteText.textContent = moon.text;
     dom.moonNoteText.scrollTop = 0;
     dom.moonNote.classList.add("is-visible");
@@ -5707,11 +6161,17 @@ select,
       if (moonText) {
         if (body.moon) {
           body.moon.text = moonText;
+          if (!Number.isFinite(body.moon.period)) {
+            body.moon.period = moonPeriodFor(body);
+          }
+          if (!Number.isFinite(body.moon.phase)) {
+            body.moon.phase = moonPhaseFor(body);
+          }
         } else {
           body.moon = {
             text: moonText,
-            phase: Math.random() * TAU,
-            period: 40 + Math.random() * 24,
+            phase: moonPhaseFor(body),
+            period: moonPeriodFor(body),
           };
         }
       } else {
@@ -6080,6 +6540,7 @@ select,
   // ---------------------------------------------------------------------------
 
   function focusOverview(options = {}) {
+    cam.entrance = null;
     closeMoonNote();
     state.moonHoverPlanet = null;
     state.viewMode = "overview";
@@ -6108,6 +6569,7 @@ select,
   }
 
   function focusGalaxy(galaxy, options = {}) {
+    cam.entrance = null;
     if (!galaxy) return;
     closeMoonNote();
     state.moonHoverPlanet = null;
@@ -6372,6 +6834,12 @@ select,
     state.hover = body && body !== state.selected ? body : null;
     if (moonHit || state.hover) document.body.classList.add("is-hovering");
     else document.body.classList.remove("is-hovering");
+    setCursorAura(
+      Boolean(moonHit || state.hover),
+      moonHit ? moonHit.planet : state.hover,
+      screenX,
+      screenY
+    );
   }
 
   function handleTap(screenX, screenY) {
@@ -6575,9 +7043,7 @@ select,
   function updateOrbits(dt) {
     for (const galaxy of state.galaxies) {
       for (const planet of galaxy.planets) {
-        if (planet !== state.selected && planet !== state.centeredPlanet) {
-          planet.angle = (planet.angle + (dt * TAU) / Math.max(8, planet.period)) % TAU;
-        }
+        planet.angle = (planet.angle + (dt * TAU) / Math.max(8, planet.period)) % TAU;
         planet.pos = orbitPosition(planet);
       }
     }
@@ -6601,10 +7067,35 @@ select,
     const yawLambda = cam.dragging ? 22 : 6.2;
     cam.yaw = damp(cam.yaw, cam.yawT, yawLambda, dt);
     cam.pitch = damp(cam.pitch, clamp(cam.pitchT, -1.18, 1.18), 7.2, dt);
-    cam.dist = damp(cam.dist, cam.distT, 5.4, dt);
-    cam.target.x = damp(cam.target.x, cam.targetT.x, 5.2, dt);
-    cam.target.y = damp(cam.target.y, cam.targetT.y, 5.2, dt);
-    cam.target.z = damp(cam.target.z, cam.targetT.z, 5.2, dt);
+    if (cam.entrance) {
+      const t = clamp(
+        (now - cam.entrance.start) / Math.max(1, cam.entrance.duration),
+        0,
+        1
+      );
+      cam.dist = lerp(
+        cam.entrance.from,
+        cam.entrance.to,
+        smootherStep(t)
+      );
+      if (t >= 1) cam.entrance = null;
+    } else {
+      cam.dist = damp(cam.dist, cam.distT, 5.4, dt);
+    }
+    const followedPlanet =
+      state.centeredPlanet ||
+      (state.viewMode === "body" && state.selected?.type === "planet"
+        ? state.selected
+        : null);
+    if (followedPlanet) {
+      cam.targetT.x = followedPlanet.pos.x;
+      cam.targetT.y = followedPlanet.pos.y;
+      cam.targetT.z = followedPlanet.pos.z;
+    }
+    const targetLambda = followedPlanet ? 10.5 : 5.2;
+    cam.target.x = damp(cam.target.x, cam.targetT.x, targetLambda, dt);
+    cam.target.y = damp(cam.target.y, cam.targetT.y, targetLambda, dt);
+    cam.target.z = damp(cam.target.z, cam.targetT.z, targetLambda, dt);
 
     const layout = focusLayout();
     const targetCx = state.selected ? layout.cx : view.w / 2;
@@ -6923,12 +7414,24 @@ select,
     }
   }
 
+  function moonPeriodFor(planet) {
+    const seed = Number.isFinite(planet?.seed) ? planet.seed : 0;
+    return 20 + Math.abs((seed * 7.13) % 44);
+  }
+
+  function moonPhaseFor(planet) {
+    const seed = Number.isFinite(planet?.seed) ? planet.seed : 0;
+    return (seed * 1.913) % TAU;
+  }
+
   function moonPositionFor(planet, p, r, now) {
     const moon = planet.moon;
     if (!moon?.text) return null;
-    const period = Math.max(18, moon.period || 44);
+    if (!Number.isFinite(moon.period)) moon.period = moonPeriodFor(planet);
+    if (!Number.isFinite(moon.phase)) moon.phase = moonPhaseFor(planet);
+    const period = Math.max(12, moon.period);
     const angle =
-      (moon.phase || 0) + (now / 1000) * (TAU / period);
+      moon.phase + (now / 1000) * (TAU / period);
     const orbit = Math.max(11, r * 2.45);
     return {
       x: p.x + Math.cos(angle) * orbit,
@@ -7453,11 +7956,16 @@ select,
       const active = galaxy === state.activeGalaxy;
       const intro = smoothstep(0, 1, (now - galaxy.birthAt) / 1500);
       if (intro < 0.02) continue;
-      let x = p.x;
-      let y = p.y + r + (active ? 42 : 32);
-      if (y > view.h - 24) {
-        y = p.y - r - (active ? 34 : 26);
+      const x = p.x;
+      const belowY = p.y + r + (active ? 42 : 32);
+      const aboveY = p.y - r - (active ? 34 : 26);
+      let side = state.galaxyLabelSides.get(galaxy.id);
+      if (side !== "above" && side !== "below") {
+        side = belowY <= view.h - 24 ? "below" : "above";
       }
+      if (side === "below" && belowY > view.h - 24) side = "above";
+      else if (side === "above" && aboveY < 20) side = "below";
+      const y = side === "below" ? belowY : aboveY;
       if (
         x < -120 ||
         x > view.w + 120 ||
@@ -7466,6 +7974,7 @@ select,
       ) {
         continue;
       }
+      state.galaxyLabelSides.set(galaxy.id, side);
       const fontSize = active ? 23 : 15;
       const width = galaxy.name.length * fontSize * 0.78 + 30;
       const rect = { x: x - width / 2, y: y - fontSize, w: width, h: fontSize + 24 };
@@ -7602,25 +8111,26 @@ select,
       const below = p.y + r + (compact ? 12 : 15);
       const above = p.y - r - h - (compact ? 12 : 15);
       const titleRect = reserved[0];
+      const previousSide = state.planetLabelSides.get(planet.id);
 
       const candidates = [
-        { x: p.x - w / 2, y: below },
-        { x: p.x - w / 2, y: above },
-        { x: p.x + r + 12, y: p.y - h / 2 },
-        { x: p.x - r - w - 12, y: p.y - h / 2 },
-        { x: p.x + r * 0.55 + 7, y: p.y + r * 0.55 + 9 },
-        { x: p.x - r * 0.55 - w - 7, y: p.y + r * 0.55 + 9 },
-        { x: p.x + r * 0.55 + 7, y: p.y - r * 0.55 - h - 9 },
-        { x: p.x - r * 0.55 - w - 7, y: p.y - r * 0.55 - h - 9 },
-        { x: p.x - w / 2, y: p.y + r + h + 32 },
-        { x: p.x - w / 2, y: p.y - r - h * 2 - 32 },
+        { x: p.x - w / 2, y: below, kind: "below" },
+        { x: p.x - w / 2, y: above, kind: "above" },
+        { x: p.x + r + 12, y: p.y - h / 2, kind: "right" },
+        { x: p.x - r - w - 12, y: p.y - h / 2, kind: "left" },
+        { x: p.x + r * 0.55 + 7, y: p.y + r * 0.55 + 9, kind: "below" },
+        { x: p.x - r * 0.55 - w - 7, y: p.y + r * 0.55 + 9, kind: "below" },
+        { x: p.x + r * 0.55 + 7, y: p.y - r * 0.55 - h - 9, kind: "above" },
+        { x: p.x - r * 0.55 - w - 7, y: p.y - r * 0.55 - h - 9, kind: "above" },
+        { x: p.x - w / 2, y: p.y + r + h + 32, kind: "below" },
+        { x: p.x - w / 2, y: p.y - r - h * 2 - 32, kind: "above" },
       ];
       if (titleRect) {
         candidates.push(
-          { x: p.x - w / 2, y: titleRect.y + titleRect.h + 8 },
-          { x: p.x - w / 2, y: titleRect.y - h - 8 },
-          { x: titleRect.x + titleRect.w + 8, y: p.y - h / 2 },
-          { x: titleRect.x - w - 8, y: p.y - h / 2 }
+          { x: p.x - w / 2, y: titleRect.y + titleRect.h + 8, kind: "below" },
+          { x: p.x - w / 2, y: titleRect.y - h - 8, kind: "above" },
+          { x: titleRect.x + titleRect.w + 8, y: p.y - h / 2, kind: "right" },
+          { x: titleRect.x - w - 8, y: p.y - h / 2, kind: "left" }
         );
       }
 
@@ -7639,10 +8149,18 @@ select,
           test.x + w / 2 - p.x,
           test.y + h / 2 - p.y
         );
-        const score = overlap * 80 + centerDistance;
-        if (!best || score < best.score) best = { rect: test, score, overlap };
+        // Once a planet label has chosen a side, stay there unless the other
+        // side is clearly better. This kills the above/below flicker caused by
+        // tiny overlap/score changes while the planet is moving.
+        const sidePenalty =
+          previousSide && candidate.kind !== previousSide ? 900 : 0;
+        const score = overlap * 80 + centerDistance + sidePenalty;
+        if (!best || score < best.score) {
+          best = { rect: test, score, overlap, kind: candidate.kind };
+        }
       }
       if (!best) return;
+      state.planetLabelSides.set(planet.id, best.kind);
       const rect = best.rect;
       placed.push(rect);
 
@@ -7913,11 +8431,15 @@ select,
       }
       drawGpuStars(basis, now);
       ctx.clearRect(0, 0, view.w, view.h);
+      drawVolumetricStars(basis, now);
       drawBrightStars(basis, now);
+      drawSkyDecorStars(basis, now);
     } else {
       if (bctx) bctx.clearRect(0, 0, view.w, view.h);
       ctx.clearRect(0, 0, view.w, view.h);
       drawBackdrop(basis, now);
+      drawVolumetricStars(basis, now);
+      drawSkyDecorStars(basis, now);
     }
     drawOrbits(basis, now);
 
@@ -7981,6 +8503,7 @@ select,
     pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
     state.pointer.inside = true;
     document.body.classList.remove("is-hovering");
+    hideCursorAura();
     if (pointers.size === 1) {
       dragState = {
         id: event.pointerId,
@@ -8123,6 +8646,7 @@ select,
       state.moonHoverPlanet = null;
       document.body.classList.remove("is-hovering");
     }
+    hideCursorAura();
   });
 
   canvas.addEventListener("contextmenu", (event) => {
@@ -8565,8 +9089,13 @@ select,
 
     const previousYaw = cam.prevYaw;
     const previousPitch = cam.prevPitch;
-    const movement =
-      Math.abs(cam.yaw - previousYaw) + Math.abs(cam.pitch - previousPitch);
+    let yawDelta = cam.yaw - previousYaw;
+    // The online sky wraps yaw at 2π. Compare across the seam so a full turn
+    // does not register as a huge one-frame movement (which caused a trail
+    // flash and a visible jolt at that exact angle).
+    if (yawDelta > Math.PI) yawDelta -= TAU;
+    else if (yawDelta < -Math.PI) yawDelta += TAU;
+    const movement = Math.abs(yawDelta) + Math.abs(cam.pitch - previousPitch);
     const trailAlpha = clamp(movement * 26, 0, 0.36);
     const pointerX = online.pointer.x - 0.5;
     const pointerY = online.pointer.y - 0.5;
@@ -8742,6 +9271,7 @@ select,
       ctx2.arc(projected.x, projected.y, Math.max(0.65, star.size * 0.72), 0, TAU);
       ctx2.fill();
       online.starHits.push({
+        star,
         x: projected.x,
         y: projected.y,
         radius: Math.max(24, haloSize + 8),
@@ -8808,6 +9338,7 @@ select,
     online.lastFrame = 0;
     dom.onlinePanel.classList.add("is-open");
     dom.onlinePanel.setAttribute("aria-hidden", "false");
+    hideCursorAura();
     document.body.classList.add("is-online-open");
     online.open = true;
     dom.onlineBtn.setAttribute("aria-expanded", "true");
@@ -8837,6 +9368,7 @@ select,
     dom.onlineHud.setAttribute("aria-hidden", "true");
     dom.onlinePanel.setAttribute("aria-hidden", "true");
     document.body.classList.remove("is-online-open");
+    hideCursorAura();
     dom.onlineBtn.setAttribute("aria-expanded", "false");
     stopOnlineSky();
     closeQuickKey(false);
@@ -9367,7 +9899,7 @@ select,
     };
   }
 
-  function showRemoteAlbum(galaxy, album, label) {
+  function showRemoteAlbum(galaxy, album, label, options = {}) {
     const saved = state.remoteSession
       ? state.remoteSession.saved
       : snapshotLocalView();
@@ -9392,6 +9924,7 @@ select,
     state.moonNotePlanet = null;
     state.sparks = [];
     document.body.classList.add("is-remote");
+    if (options.arriving) document.body.classList.add("is-warp-arriving");
     document.body.classList.remove("is-focused");
     document.body.classList.remove("is-hovering");
     dom.caption.classList.remove("is-visible");
@@ -9400,8 +9933,28 @@ select,
     dom.remoteMeta.textContent = `${label} · ${album.photoCount || album.photos?.length || 0} 张照片 · 只读`;
     updateDataUI();
     buildIndex();
-    focusGalaxy(galaxy, { distance: systemViewDistance(galaxy) * 1.08 });
-    showToast(`已进入「${album.title}」· 远程只读`);
+    const finalDistance = systemViewDistance(galaxy) * 1.08;
+    focusGalaxy(galaxy, { distance: finalDistance });
+    if (options.entrance) {
+      const bounds = zoomBounds(null);
+      const startDistance = clamp(finalDistance * 16, bounds.min, bounds.max);
+      cam.target = { ...galaxy.center };
+      cam.targetT = { ...galaxy.center };
+      cam.dist = startDistance;
+      cam.distT = clamp(finalDistance, bounds.min, bounds.max);
+      cam.entrance = {
+        from: startDistance,
+        to: clamp(finalDistance, bounds.min, bounds.max),
+        start: performance.now(),
+        duration: 900,
+      };
+      cam.velYaw = 0;
+      cam.velPitch = 0;
+      cam.autoHoldUntil = performance.now() + 2400;
+      frame.cx = view.w / 2;
+      frame.cy = view.h / 2;
+    }
+    if (!options.quiet) showToast(`已进入「${album.title}」· 远程只读`);
   }
 
   function exitRemoteAlbum() {
@@ -9421,6 +9974,7 @@ select,
     state.moonHoverPlanet = null;
     state.moonNotePlanet = null;
     document.body.classList.remove("is-remote");
+    document.body.classList.remove("is-warp-arriving");
     document.body.classList.remove("is-focused");
     document.body.classList.remove("is-hovering");
     dom.remoteBar.hidden = true;
@@ -9435,96 +9989,468 @@ select,
     return new Promise((resolve) => window.setTimeout(resolve, ms));
   }
 
+  const WARP_DURATION = 2400;
+
   function stopWarpAnimation() {
     window.cancelAnimationFrame(online.warpRaf);
     online.warpRaf = 0;
   }
 
+  function projectWarpSky(dir, snapshot, width, height) {
+    const cy = Math.cos(snapshot.yaw);
+    const sy = Math.sin(snapshot.yaw);
+    let x = dir.x * cy + dir.z * sy;
+    let z = -dir.x * sy + dir.z * cy;
+    const cp = Math.cos(snapshot.pitch);
+    const sp = Math.sin(snapshot.pitch);
+    let y = dir.y * cp - z * sp;
+    z = dir.y * sp + z * cp;
+    if (z <= 0.06) return null;
+    const scale = Math.max(380, snapshot.focal || 800) / z;
+    return {
+      x: width / 2 + x * scale,
+      y: height / 2 - y * scale,
+      z,
+      scale,
+    };
+  }
+
+  function smootherStep(value) {
+    const u = clamp(value, 0, 1);
+    return u * u * u * (u * (u * 6 - 15) + 10);
+  }
+
   function drawWarp(now) {
     const canvas2 = dom.warpCanvas;
-    const ctx2 = canvas2.getContext("2d");
-    if (!ctx2) return;
+    const ctx2 = canvas2?.getContext("2d");
+    const snapshot = online.warpSnapshot;
+    if (!ctx2 || !snapshot) return;
     const rect = canvas2.getBoundingClientRect();
-    const dpr = window.devicePixelRatio || 1;
+    const rawDpr = window.devicePixelRatio || 1;
     const width = Math.max(1, Math.round(rect.width));
     const height = Math.max(1, Math.round(rect.height));
+    const dpr = clamp(Math.min(rawDpr, 2), 1, 2);
     if (
       canvas2.width !== Math.round(width * dpr) ||
       canvas2.height !== Math.round(height * dpr)
     ) {
       canvas2.width = Math.round(width * dpr);
       canvas2.height = Math.round(height * dpr);
-      ctx2.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
-    if (!online.warpStars || online.warpStars.width !== width || online.warpStars.height !== height) {
-      const rand = mulberry32(0xa17e5);
-      online.warpStars = {
-        width,
-        height,
-        start: now,
-        stars: Array.from({ length: 190 }, () => ({
-          angle: rand() * TAU,
-          distance: 8 + rand() * Math.max(width, height) * 0.42,
-          speed: 34 + rand() * 240,
-          size: 0.25 + rand() * 1.3,
-          hue: [186, 201, 218, 272, 320][Math.floor(rand() * 5)],
-          offset: rand(),
-        })),
-      };
-    }
-    const sky = online.warpStars;
-    const t = (now - sky.start) / 1000;
+    ctx2.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const rawU = clamp((now - online.warpStart) / WARP_DURATION, 0, 1);
+    // If the remote album is still loading, hold the flight at its peak
+    // instead of fading to black. The transition only completes once the
+    // target scene is ready.
+    const u = online.warpTargetReady ? rawU : Math.min(rawU, 0.84);
+    const ease = smootherStep(u);
+    const previousEase = smootherStep(
+      Math.min(
+        u,
+        clamp((now - online.warpStart - 17) / WARP_DURATION, 0, 1)
+      )
+    );
+    // Keep most of the current sky on screen so the middle of the flight is
+    // a dense star field, not a void.
+    const lensPull =
+      online.warpLens.active && online.warpLens.pullAt
+        ? smoothstep(0, 650, now - online.warpLens.pullAt)
+        : 0;
+    const zoom = Math.max(0.5, (1 + 2.15 * ease) * (1 - 0.91 * lensPull));
+    const previousZoom = Math.max(
+      0.5,
+      (1 + 2.15 * previousEase) * (1 - 0.91 * lensPull)
+    );
+
     const cx = width / 2;
     const cy = height / 2;
-    ctx2.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const focal = Math.max(380, Number(snapshot.focal) || 800);
+    // Do not fade the flight to black before the target scene is visible.
+    // The opaque warp layer itself crossfades away, so the remote galaxy is
+    // already emerging from the dark at its far distance.
+    const sceneFade = 1;
+    const snapshotFade = 1 - smoothstep(0, 0.14, u);
+    const twinkleBase = now / 1000;
+
     ctx2.fillStyle = "#01020a";
     ctx2.fillRect(0, 0, width, height);
-    const haze = ctx2.createRadialGradient(
-      cx,
-      cy,
-      0,
-      cx,
-      cy,
-      Math.max(width, height) * 0.52
-    );
-    haze.addColorStop(0, "rgba(98, 193, 255, 0.17)");
-    haze.addColorStop(0.24, "rgba(58, 68, 164, 0.1)");
+
+    const haze = ctx2.createRadialGradient(cx, cy, 0, cx, cy, Math.max(width, height) * 0.62);
+    haze.addColorStop(0, `rgba(98, 193, 255, ${0.08 + ease * 0.1})`);
+    haze.addColorStop(0.28, `rgba(65, 76, 176, ${0.06 + ease * 0.05})`);
     haze.addColorStop(1, "rgba(0, 0, 0, 0)");
     ctx2.fillStyle = haze;
     ctx2.fillRect(0, 0, width, height);
+
+    // Nebulae come from the view we are leaving, not a generic tunnel.
+    for (const nebula of snapshot.nebulae || []) {
+      const projected = projectWarpSky(nebula.dir, snapshot, width, height);
+      if (!projected) continue;
+      const size =
+        Math.min(nebula.angular * snapshot.focal * 1.08, Math.max(width, height) * 1.8) *
+        (0.92 + ease * 0.5);
+      if (size < 36) continue;
+      const x = cx + (projected.x - cx) * zoom;
+      const y = cy + (projected.y - cy) * zoom;
+      if (x + size < 0 || x - size > width || y + size < 0 || y - size > height) continue;
+      ctx2.save();
+      ctx2.translate(x, y);
+      ctx2.rotate(nebula.phase * 0.18 + twinkleBase * 0.0003);
+      ctx2.scale(1, 0.7);
+      const glow = ctx2.createRadialGradient(0, 0, 0, 0, 0, size);
+      glow.addColorStop(0, `hsla(${nebula.hue},58%,58%,${(nebula.alpha + 0.05) * sceneFade})`);
+      glow.addColorStop(0.42, `hsla(${nebula.hue},58%,50%,${nebula.alpha * 0.34 * sceneFade})`);
+      glow.addColorStop(1, `hsla(${nebula.hue},58%,44%,0)`);
+      ctx2.fillStyle = glow;
+      ctx2.fillRect(-size, -size, size * 2, size * 2);
+      ctx2.restore();
+    }
+
+    for (const galaxy of snapshot.galaxies || []) {
+      const projected = projectWarpSky(galaxy.dir, snapshot, width, height);
+      if (!projected) continue;
+      const size = Math.min(galaxy.angular * snapshot.focal * 1.1, 52) * (0.82 + ease * 0.4);
+      if (size < 3) continue;
+      const x = cx + (projected.x - cx) * zoom;
+      const y = cy + (projected.y - cy) * zoom;
+      if (x + size < 0 || x - size > width || y + size < 0 || y - size > height) continue;
+      ctx2.save();
+      ctx2.translate(x, y);
+      ctx2.rotate(galaxy.angle);
+      ctx2.scale(1, 0.42);
+      const glow = ctx2.createRadialGradient(0, 0, 0, 0, 0, size);
+      glow.addColorStop(0, `hsla(${galaxy.hue},54%,78%,${galaxy.alpha * sceneFade})`);
+      glow.addColorStop(0.35, `hsla(${galaxy.hue},54%,66%,${galaxy.alpha * 0.55 * sceneFade})`);
+      glow.addColorStop(1, `hsla(${galaxy.hue},54%,54%,0)`);
+      ctx2.fillStyle = glow;
+      ctx2.beginPath();
+      ctx2.arc(0, 0, size, 0, TAU);
+      ctx2.fill();
+      ctx2.restore();
+    }
+
     ctx2.globalCompositeOperation = "lighter";
-    const maxR = Math.hypot(width, height) * 0.8;
-    for (const star of sky.stars) {
-      const distance =
-        (star.distance + t * t * star.speed * 0.86 + t * star.speed * 0.24) %
-        maxR;
-      const stretch = 0.018 + distance / maxR * 0.22 + t * 0.025;
-      const prevDistance = Math.max(2, distance * (1 - stretch));
-      const x1 = cx + Math.cos(star.angle) * prevDistance;
-      const y1 = cy + Math.sin(star.angle) * prevDistance * 0.72;
-      const x2 = cx + Math.cos(star.angle) * distance;
-      const y2 = cy + Math.sin(star.angle) * distance * 0.72;
-      ctx2.globalAlpha = Math.min(0.9, 0.15 + distance / maxR + t * 0.1);
-      ctx2.strokeStyle = `hsla(${star.hue},92%,86%,0.72)`;
-      ctx2.lineWidth = Math.max(0.4, star.size * (0.4 + distance / maxR));
+
+    // True 3D tunnel. Stars are kept in camera-forward coordinates and the
+    // camera travels through them; the projected parallax and trail lengths
+    // come from perspective depth, not a 2D radial animation.
+    {
+      const world = online.warp3d;
+      if (world) {
+        const currentU = u;
+        const previousU = Math.min(
+          u,
+          clamp((now - online.warpStart - 17) / WARP_DURATION, 0, 1)
+        );
+        const travel = smootherStep(currentU) * world.span * 0.64;
+        const previousTravel = smootherStep(previousU) * world.span * 0.64;
+        const tunnelFade = 0.34 + smoothstep(0, 0.22, u) * 0.66;
+        const span = world.span;
+        const near = 240;
+        // A slight lateral drift and banking makes the flight read as a camera
+        // moving through a volume, not a screen-space radial burst.
+        const drift = Math.sin(Math.PI * currentU);
+        const camX = Math.sin(currentU * Math.PI * 1.22) * 1450 * drift;
+        const camY = Math.sin(currentU * Math.PI * 1.76 + 0.4) * 760 * drift;
+        const roll = Math.sin(currentU * Math.PI * 1.08) * 0.022;
+        const cosRoll = Math.cos(roll);
+        const sinRoll = Math.sin(roll);
+        const warpFocal =
+          focal *
+          (1 - Math.sin(Math.PI * currentU) * 0.10) *
+          (1 - 0.62 * lensPull);
+        const previousDrift = Math.sin(Math.PI * previousU);
+        const previousCamX = Math.sin(previousU * Math.PI * 1.22) * 1450 * previousDrift;
+        const previousCamY = Math.sin(previousU * Math.PI * 1.76 + 0.4) * 760 * previousDrift;
+        const previousRoll = Math.sin(previousU * Math.PI * 1.08) * 0.022;
+        const previousCosRoll = Math.cos(previousRoll);
+        const previousSinRoll = Math.sin(previousRoll);
+        const previousWarpFocal =
+          focal *
+          (1 - Math.sin(Math.PI * previousU) * 0.10) *
+          (1 - 0.62 * lensPull);
+        const maxTrail = Math.min(width, height) * 0.3;
+        for (const star of world.stars) {
+          const z = near + (((star.z - travel) % span) + span) % span;
+          const pz = near + (((star.z - previousTravel) % span) + span) % span;
+          if (z < 90) continue;
+          const lx = star.x - camX;
+          const ly = star.y - camY;
+          const rx = lx * cosRoll - ly * sinRoll;
+          const ry = lx * sinRoll + ly * cosRoll;
+          const inv = warpFocal / z;
+          const sx = cx + rx * inv;
+          const sy = cy - ry * inv;
+          if (sx < -90 || sx > width + 90 || sy < -90 || sy > height + 90) continue;
+          const plx = star.x - previousCamX;
+          const ply = star.y - previousCamY;
+          const prx = plx * previousCosRoll - ply * previousSinRoll;
+          const pry = plx * previousSinRoll + ply * previousCosRoll;
+          const pInv = previousWarpFocal / pz;
+          let px = cx + prx * pInv;
+          let py = cy - pry * pInv;
+          const wrapped = pz > z + span * 0.5;
+          const depthT = clamp(1 - z / span, 0, 1);
+          const size = Math.max(
+            0.38,
+            Math.min(3.8, star.size * clamp(inv * 13, 0.3, 2.2))
+          );
+          const twinkle = reduceMotion
+            ? 0.92
+            : 0.82 + Math.sin(now * 0.0009 + star.twinkle) * 0.14;
+          const [r, g, b] = STAR_PALETTE[star.color] || STAR_PALETTE[0];
+          const alpha = (0.22 + depthT * 0.68) * twinkle * tunnelFade;
+          if (!wrapped) {
+            const dx = sx - px;
+            const dy = sy - py;
+            const length = Math.hypot(dx, dy);
+            if (length > 0.2) {
+              if (length > maxTrail) {
+                px = sx - (dx / length) * maxTrail;
+                py = sy - (dy / length) * maxTrail;
+              }
+              ctx2.globalAlpha = alpha * 0.8;
+              ctx2.strokeStyle = `rgb(${r},${g},${b})`;
+              ctx2.lineWidth = Math.max(0.45, size * 0.72);
+              ctx2.beginPath();
+              ctx2.moveTo(px, py);
+              ctx2.lineTo(sx, sy);
+              ctx2.stroke();
+            }
+          }
+          if (z < 5200) {
+            ctx2.globalAlpha = alpha * 0.18;
+            ctx2.fillStyle = `rgb(${r},${g},${b})`;
+            ctx2.beginPath();
+            ctx2.arc(sx, sy, size * 2.8, 0, TAU);
+            ctx2.fill();
+          }
+          ctx2.globalAlpha = alpha;
+          ctx2.fillStyle = `rgb(${r},${g},${b})`;
+          ctx2.beginPath();
+          ctx2.arc(sx, sy, size, 0, TAU);
+          ctx2.fill();
+        }
+      }
+    }
+
+    const drawStreak = (star) => {
+      const projected = projectWarpSky(star.dir, snapshot, width, height);
+      if (!projected) return;
+      const x = cx + (projected.x - cx) * zoom;
+      const y = cy + (projected.y - cy) * zoom;
+      const px = cx + (projected.x - cx) * previousZoom;
+      const py = cy + (projected.y - cy) * previousZoom;
+      if (
+        (x < -80 && px < -80) ||
+        (x > width + 80 && px > width + 80) ||
+        (y < -80 && py < -80) ||
+        (y > height + 80 && py > height + 80)
+      ) {
+        return;
+      }
+      const [r, g, b] = STAR_PALETTE[star.colorIndex] || STAR_PALETTE[0];
+      const speed = Math.hypot(x - px, y - py);
+      const alpha =
+        (star.alpha || 0.45) *
+        sceneFade *
+        snapshotFade *
+        clamp(0.22 + speed / 110, 0.18, 1);
+      ctx2.globalAlpha = alpha;
+      ctx2.strokeStyle = `rgb(${r},${g},${b})`;
+      ctx2.lineWidth = Math.max(0.5, (star.size || 0.7) * (0.55 + Math.min(1.6, speed / 120)));
       ctx2.beginPath();
-      ctx2.moveTo(x1, y1);
-      ctx2.lineTo(x2, y2);
+      ctx2.moveTo(px, py);
+      ctx2.lineTo(x, y);
       ctx2.stroke();
-      ctx2.globalAlpha = Math.min(1, 0.4 + distance / maxR);
-      ctx2.fillStyle = `hsla(${star.hue},95%,94%,0.9)`;
+      if (speed < 5) {
+        ctx2.globalAlpha = alpha * 0.9;
+        ctx2.fillStyle = `rgb(${r},${g},${b})`;
+        ctx2.beginPath();
+        ctx2.arc(x, y, Math.max(0.5, star.size || 0.7), 0, TAU);
+        ctx2.fill();
+      }
+    };
+
+    for (const star of snapshot.background || []) drawStreak(star);
+    for (const star of snapshot.bright || []) drawStreak(star);
+
+    // The navigable stars are the brightest points in the current view; keep
+    // them readable while they streak outward.
+    for (const star of snapshot.albums || []) {
+      const projected = projectWarpSky(star.dir, snapshot, width, height);
+      if (!projected) continue;
+      const x = cx + (projected.x - cx) * zoom;
+      const y = cy + (projected.y - cy) * zoom;
+      if (x < -100 || x > width + 100 || y < -100 || y > height + 100) continue;
+      const sprite = starField?.sprites?.[star.colorIndex];
+      const size = Math.max(2.2, (star.size || 0.9) * (2.2 + ease * 3.2));
+      ctx2.globalAlpha = 0.48 * sceneFade * snapshotFade;
+      if (sprite) {
+        ctx2.drawImage(sprite, x - size * 2.6, y - size * 2.6, size * 5.2, size * 5.2);
+      }
+      ctx2.globalAlpha = 0.9 * sceneFade * snapshotFade;
+      ctx2.fillStyle = "rgba(245,252,255,0.92)";
       ctx2.beginPath();
-      ctx2.arc(x2, y2, Math.max(0.5, star.size * 0.9), 0, TAU);
+      ctx2.arc(x, y, size, 0, TAU);
       ctx2.fill();
     }
+    if (online.warpTargetReady) {
+      const lockStart = Math.max(online.warpLockAt, online.warpStart + 720);
+      const lockProgress = clamp((now - lockStart) / 900, 0, 1);
+      const lock = smootherStep(lockProgress);
+      const pulse = 0.86 + Math.sin(now * 0.004) * 0.12;
+      const radius = 92 - lock * 48;
+      ctx2.globalCompositeOperation = "lighter";
+      const targetGlow = 5 + lock * 30;
+      const sprite = starField?.sprites?.[2] || starField?.sprites?.[0];
+      if (sprite) {
+        ctx2.globalAlpha = (0.18 + lock * 0.35) * pulse;
+        ctx2.drawImage(
+          sprite,
+          cx - targetGlow,
+          cy - targetGlow,
+          targetGlow * 2,
+          targetGlow * 2
+        );
+      }
+      ctx2.globalAlpha = (0.18 + lock * 0.55) * pulse;
+      ctx2.strokeStyle = "rgba(185, 242, 255, 0.95)";
+      ctx2.lineWidth = 1;
+      ctx2.beginPath();
+      ctx2.arc(cx, cy, radius, 0, TAU);
+      ctx2.stroke();
+      // Four corner brackets, opening as the target is acquired.
+      const bracket = 14 + lock * 12;
+      for (let i = 0; i < 4; i += 1) {
+        const angle = i * (Math.PI / 2) + Math.PI / 4;
+        const bx = cx + Math.cos(angle) * radius;
+        const by = cy + Math.sin(angle) * radius;
+        ctx2.beginPath();
+        ctx2.moveTo(bx - Math.cos(angle) * bracket, by);
+        ctx2.lineTo(bx, by);
+        ctx2.lineTo(bx, by - Math.sin(angle) * bracket);
+        ctx2.stroke();
+      }
+      ctx2.globalAlpha = (0.12 + lock * 0.2) * pulse;
+      ctx2.beginPath();
+      ctx2.moveTo(cx - radius * 0.42, cy);
+      ctx2.lineTo(cx + radius * 0.42, cy);
+      ctx2.moveTo(cx, cy - radius * 0.42);
+      ctx2.lineTo(cx, cy + radius * 0.42);
+      ctx2.stroke();
+    }
     ctx2.globalCompositeOperation = "source-over";
+    ctx2.globalAlpha = 1;
     online.warpRaf = window.requestAnimationFrame(drawWarp);
   }
 
   function startWarpAnimation() {
     stopWarpAnimation();
-    online.warpStars = null;
+    const camera = online.camera;
+    online.warpTargetReady = false;
+    online.warpLockAt = 0;
+    online.warpStart = performance.now();
+    if (!online.warp3d) {
+      const warpRand = mulberry32(0x9e3779b9);
+      const count = window.innerWidth < 760 ? 1100 : 2100;
+      const span = 90000;
+      online.warp3d = {
+        span,
+        stars: Array.from({ length: count }, () => {
+          const depth = 1200 + warpRand() * (span - 1600);
+          const spread = depth * (0.72 + warpRand() * 0.22);
+          const angle = warpRand() * TAU;
+          const radius = Math.sqrt(warpRand()) * spread;
+          return {
+            x: Math.cos(angle) * radius,
+            y: Math.sin(angle) * radius,
+            z: depth,
+            size: 0.42 + Math.pow(warpRand(), 1.8) * 1.8,
+            color: Math.floor(warpRand() * STAR_PALETTE.length),
+            twinkle: warpRand() * TAU,
+          };
+        }),
+      };
+    }
+    online.warpSnapshot = {
+      yaw: camera.yaw,
+      pitch: camera.pitch,
+      focal: camera.focal || Math.max(380, Math.min(window.innerWidth, window.innerHeight)),
+      background: online.backgroundStars || [],
+      bright: online.brightFieldStars || [],
+      albums: online.stars || [],
+      nebulae: online.nebulae || [],
+      galaxies: online.distantGalaxies || [],
+    };
     online.warpRaf = window.requestAnimationFrame(drawWarp);
+  }
+
+  function buildBlackHoleLensMap() {
+    const size = 512;
+    const map = document.createElement("canvas");
+    map.width = size;
+    map.height = size;
+    const mctx = map.getContext("2d");
+    if (!mctx) return;
+    const image = mctx.createImageData(size, size);
+    const data = image.data;
+    for (let y = 0; y < size; y += 1) {
+      for (let x = 0; x < size; x += 1) {
+        const nx = (x / size) * 2 - 1;
+        const ny = (y / size) * 2 - 1;
+        const r = Math.hypot(nx, ny);
+        const edge = smoothstep(0.05, 1.12, r);
+        const pull = edge * 2.20;
+        const swirl = edge * edge * 1.70;
+        const fold = Math.sin(r * 11.5 - 1.2) * edge * edge * 0.95;
+        const dx = -nx * pull - ny * swirl + nx * fold;
+        const dy = -ny * pull + nx * swirl + ny * fold;
+        const i = (y * size + x) * 4;
+        data[i] = Math.max(0, Math.min(255, 128 + dx * 127));
+        data[i + 1] = Math.max(0, Math.min(255, 128 + dy * 127));
+        data[i + 2] = 128;
+        data[i + 3] = 255;
+      }
+    }
+    mctx.putImageData(image, 0, 0);
+    dom.blackholeMap.setAttribute("href", map.toDataURL("image/png"));
+  }
+
+  function startWarpLens() {
+    const lens = online.warpLens;
+    lens.active = true;
+    lens.start = performance.now();
+    lens.pullAt = 0;
+    lens.revealAt = 0;
+    buildBlackHoleLensMap();
+    dom.blackholeDisplace.setAttribute("scale", "0");
+    // Apply the lens to the old warp canvas and the new scene canvases, so the
+    // handoff happens while the periphery is already bent.
+    document.body.classList.add("is-warp-lensing");
+    window.cancelAnimationFrame(lens.raf);
+    lens.raf = window.requestAnimationFrame(animateWarpLens);
+  }
+
+  function animateWarpLens(now) {
+    const lens = online.warpLens;
+    if (!lens.active) return;
+    const lensMax = 860;
+    let scale = lensMax;
+    if (lens.revealAt) {
+      const down = clamp((now - lens.revealAt) / 900, 0, 1);
+      scale = lensMax * (1 - smootherStep(down));
+    }
+    dom.blackholeDisplace.setAttribute("scale", scale.toFixed(2));
+    lens.raf = window.requestAnimationFrame(animateWarpLens);
+  }
+
+  function stopWarpLens() {
+    const lens = online.warpLens;
+    lens.active = false;
+    window.cancelAnimationFrame(lens.raf);
+    dom.blackholeDisplace?.setAttribute("scale", "0");
+    document.body.classList.remove("is-warp-lensing", "is-scene-lensing");
   }
 
   async function warpToAlbum(album, label) {
@@ -9536,23 +10462,60 @@ select,
     online.busy = true;
     dom.warp.hidden = false;
     dom.warp.setAttribute("aria-hidden", "false");
-    dom.warpTitle.textContent = "空间跃迁";
-    dom.warpSub.textContent = `正在前往「${album.title}」· ${label}`;
+    dom.warp.classList.remove("is-fading");
+    dom.warpField.classList.remove("is-collapsing");
+    stopWarpLens();
     startWarpAnimation();
+    startWarpLens();
     try {
-      const [galaxy] = await Promise.all([
-        buildRemoteGalaxy(album),
-        wait(1900),
-      ]);
+      const startedAt = performance.now();
+      const galaxy = await buildRemoteGalaxy(album);
+      online.warpTargetReady = true;
+      online.warpLockAt = performance.now();
+      const remaining = WARP_DURATION - (performance.now() - startedAt);
+      if (remaining > 0) await wait(remaining + 60);
+
+      // Black-hole handoff: the event horizon grows while an SVG displacement
+      // lens pulls and swirls the periphery of the real view. The scene swaps
+      // behind the horizon, then the lens unwinds and the destination appears.
+      // The remote chrome is delayed so the UI does not pop in at the cut.
+      // Pull-back handoff: widen the field of view under maximum lensing so
+      // more of the curved star field is visible, then swap to the real scene
+      // while it is still far away and let the lens unwind as it approaches.
+      online.warpLens.pullAt = performance.now();
+      await wait(520);
+      // Fold the whole opaque warp field into the central point. The warp
+      // layer keeps its black background, so the guide page cannot show.
+      dom.warpField.classList.add("is-collapsing");
+      await wait(320);
+
+      online.warpLens.revealAt = performance.now();
+      document.body.classList.add("is-scene-lensing");
       stopWarpAnimation();
+      closeOnline();
+      showRemoteAlbum(galaxy, album, label, {
+        entrance: true,
+        arriving: true,
+        quiet: true,
+      });
+      // Hold the point for two frames while the real scene paints, then let
+      // the real camera rush in from its far start distance.
+      await wait(60);
       dom.warp.hidden = true;
       dom.warp.setAttribute("aria-hidden", "true");
-      closeOnline();
-      showRemoteAlbum(galaxy, album, label);
+      dom.warp.classList.remove("is-fading");
+      await wait(940);
+      stopWarpLens();
+      document.body.classList.remove("is-warp-arriving");
+      showToast(`已进入「${album.title}」· 远程只读`);
     } catch (error) {
       stopWarpAnimation();
       dom.warp.hidden = true;
       dom.warp.setAttribute("aria-hidden", "true");
+      dom.warp.classList.remove("is-fading");
+      dom.warpField.classList.remove("is-collapsing");
+      stopWarpLens();
+      document.body.classList.remove("is-warp-arriving");
       setOnlineNote(dom.keyNote, error.message, "error");
       setOnlineStatus("跃迁失败", "error");
       showToast(error.message);
@@ -9632,8 +10595,9 @@ select,
       moved: false,
     };
     online.dragging = true;
+    hideCursorAura();
     dom.onlinePanel.classList.add("is-dragging");
-    dom.onlineCanvas.style.cursor = "grabbing";
+    dom.onlineCanvas.style.cursor = "var(--cursor-star-drag)";
     try {
       dom.onlineCanvas.setPointerCapture(event.pointerId);
     } catch {
@@ -9650,7 +10614,8 @@ select,
     const drag = online.drag;
     if (!drag || drag.id !== event.pointerId) {
       const hit = onlineStarAt(event.clientX, event.clientY);
-      dom.onlineCanvas.style.cursor = hit ? "pointer" : "grab";
+      dom.onlineCanvas.style.cursor = hit ? "var(--cursor-star-hover)" : "var(--cursor-star)";
+      setCursorAura(Boolean(hit), hit?.star, event.clientX, event.clientY);
       return;
     }
     const dx = event.clientX - drag.lastX;
@@ -9673,7 +10638,7 @@ select,
     );
     online.camera.velYaw = -dx * factor * 24;
     online.camera.velPitch = dy * factor * 0.82 * 24;
-    dom.onlineCanvas.style.cursor = "grabbing";
+    dom.onlineCanvas.style.cursor = "var(--cursor-star-drag)";
     event.preventDefault();
   }
 
@@ -9694,7 +10659,7 @@ select,
     if (!moved) handleOnlineTap(x, y);
     else {
       const hit = onlineStarAt(x, y);
-      dom.onlineCanvas.style.cursor = hit ? "pointer" : "grab";
+      dom.onlineCanvas.style.cursor = hit ? "var(--cursor-star-hover)" : "var(--cursor-star)";
     }
     event.preventDefault();
   }
@@ -9704,7 +10669,7 @@ select,
     online.drag = null;
     online.dragging = false;
     dom.onlinePanel.classList.remove("is-dragging");
-    dom.onlineCanvas.style.cursor = "grab";
+    dom.onlineCanvas.style.cursor = "var(--cursor-star)";
   }
 
   function initOnline() {
@@ -9728,6 +10693,7 @@ select,
     dom.onlineCanvas?.addEventListener("pointermove", onOnlinePointerMove);
     dom.onlineCanvas?.addEventListener("pointerup", onOnlinePointerUp);
     dom.onlineCanvas?.addEventListener("pointercancel", onOnlinePointerCancel);
+    dom.onlineCanvas?.addEventListener("pointerleave", hideCursorAura);
     window.addEventListener("resize", () => {
       if (online.open) {
         resizeOnlineCanvas();

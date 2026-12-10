@@ -3300,7 +3300,7 @@ body [role="button"] {
 
   <svg class="warp-filter-defs" width="0" height="0" aria-hidden="true">
     <defs>
-      <filter id="blackhole-lens" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB">
+      <filter id="blackhole-lens" x="-40%" y="-40%" width="180%" height="180%" color-interpolation-filters="sRGB">
         <feImage id="blackholeMap" x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="map"></feImage>
         <feDisplacementMap id="blackholeDisplace" in="SourceGraphic" in2="map" scale="0" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap>
       </filter>
@@ -10056,10 +10056,10 @@ body [role="button"] {
       online.warpLens.active && online.warpLens.pullAt
         ? smoothstep(0, 650, now - online.warpLens.pullAt)
         : 0;
-    const zoom = Math.max(0.5, (1 + 2.15 * ease) * (1 - 0.86 * lensPull));
+    const zoom = Math.max(0.5, (1 + 2.15 * ease) * (1 - 0.91 * lensPull));
     const previousZoom = Math.max(
       0.5,
-      (1 + 2.15 * previousEase) * (1 - 0.86 * lensPull)
+      (1 + 2.15 * previousEase) * (1 - 0.91 * lensPull)
     );
 
     const cx = width / 2;
@@ -10401,9 +10401,9 @@ body [role="button"] {
         const ny = (y / size) * 2 - 1;
         const r = Math.hypot(nx, ny);
         const edge = smoothstep(0.05, 1.12, r);
-        const pull = edge * 1.65;
-        const swirl = edge * edge * 1.25;
-        const fold = Math.sin(r * 11.5 - 1.2) * edge * edge * 0.62;
+        const pull = edge * 2.20;
+        const swirl = edge * edge * 1.70;
+        const fold = Math.sin(r * 11.5 - 1.2) * edge * edge * 0.95;
         const dx = -nx * pull - ny * swirl + nx * fold;
         const dy = -ny * pull + nx * swirl + ny * fold;
         const i = (y * size + x) * 4;
@@ -10435,10 +10435,11 @@ body [role="button"] {
   function animateWarpLens(now) {
     const lens = online.warpLens;
     if (!lens.active) return;
-    let scale = 520;
+    const lensMax = 860;
+    let scale = lensMax;
     if (lens.revealAt) {
       const down = clamp((now - lens.revealAt) / 900, 0, 1);
-      scale = 520 * (1 - smootherStep(down));
+      scale = lensMax * (1 - smootherStep(down));
     }
     dom.blackholeDisplace.setAttribute("scale", scale.toFixed(2));
     lens.raf = window.requestAnimationFrame(animateWarpLens);
